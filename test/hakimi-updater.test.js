@@ -402,7 +402,7 @@ test('official manifest YAML parsing, URL allowlist, SHA-512 verification, and G
         (c) =>
           `  <entry>\n` +
           `    <id>tag:github.com,2008:Grit::Commit/${c.sha}</id>\n` +
-          `    <link type="text/html" rel="alternate" href="https://github.com/cli117/antigravity-hakimi/commit/${c.sha}"/>\n` +
+          `    <link type="text/html" rel="alternate" href="https://github.com/Babapei/antigravity-hakimi-lab/commit/${c.sha}"/>\n` +
           `    <title>${c.title || 'commit'}</title>\n` +
           `    <updated>${c.date || '2026-11-25T10:00:00Z'}</updated>\n` +
           `  </entry>`
@@ -425,7 +425,7 @@ test('official manifest YAML parsing, URL allowlist, SHA-512 verification, and G
     httpRequest: async (url) => {
       assert.equal(url.includes('api.github.com'), false, `Must never hit api.github.com: ${url}`);
       identicalCalls++;
-      assert.ok(url.endsWith('/commits/main.atom'));
+      assert.equal(url, 'https://github.com/Babapei/antigravity-hakimi-lab/commits/main.atom');
       return { status: 200, text: makeAtomXml([{ sha: mainSha, title: 'feat: latest &amp; clean' }]) };
     },
   });
@@ -628,6 +628,7 @@ test('dual-source updater enforces silent-until-ready, cleans failed downloads, 
         return { status: 200, text: isForward ? `From ${remoteMainSha} Mon Sep 17 00:00:00 2001\n` : '' };
       }
       if (url.includes('/tar.gz/') && opts.destFilePath) {
+        assert.equal(url, `https://codeload.github.com/Babapei/antigravity-hakimi-lab/tar.gz/${remoteMainSha}`);
         fs.copyFileSync(fakeHakimiTar, opts.destFilePath);
         return { status: 200, filePath: opts.destFilePath };
       }
@@ -944,6 +945,10 @@ test('packHakimiAsar wraps dist/updater.js at module boundary, preserves updater
     assert.ok(wrappedUpdater.includes("require('./hakimi-updater').createNativeUpdaterBridge()"));
     const origUpdater = asarEngine.builtinAsar.extractFile(destAsar, 'dist/updater.orig.js').toString('utf8');
     assert.ok(origUpdater.includes('exports.initAutoUpdater'));
+    const packagedBuilder = asarEngine.builtinAsar.extractFile(destAsar, 'dist/hakimi-builder.js').toString('utf8');
+    assert.match(packagedBuilder, /const GITHUB_OWNER = 'Babapei';/);
+    assert.match(packagedBuilder, /const GITHUB_REPO = 'antigravity-hakimi-lab';/);
+    assert.match(packagedBuilder, /const GITHUB_BRANCH = 'main';/);
 
     for (const file of ['hakimi-asar-packer.js', 'hakimi-builder.js', 'hakimi-upgrade-helper.js', 'hakimi-updater.js']) {
       assert.ok(PAYLOAD_FILES.includes(file), `PAYLOAD_FILES must include ${file}`);

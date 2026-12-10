@@ -7,8 +7,8 @@
  * - Completely disables Squirrel.Mac (eliminating hourly ad-hoc signature mismatch errors
  *   and preventing accidental overwrite with unpatched official `Antigravity.app`).
  * - Polls BOTH official Antigravity (`app-update.yml` -> `latest-arm64-mac.yml`) AND
- *   Hakimi GitHub `main` (`cli117/antigravity-hakimi`, with `compare/<sha>...main`
- *   developer local-commit protection).
+ *   the Hakimi GitHub branch configured in `hakimi-builder.js`, with commit ancestry
+ *   checks to protect local developer builds.
  * - Runs full sandbox stage-builds silently in a background Node worker (`ELECTRON_RUN_AS_NODE=1`)
  *   and ONLY surfaces a topbar ready prompt once every patch, integrity hash, and strict
  *   macOS codesign check passes.
